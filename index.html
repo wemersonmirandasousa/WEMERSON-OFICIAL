@@ -936,6 +936,173 @@
       .hero-link{text-shadow:0 1px 3px rgba(7,26,52,.75),0 4px 12px rgba(7,26,52,.5);}
       .seal{background:rgba(10,44,88,.55);}
     </style>
+  
+    <style>
+      /* ============================================================
+         MOBILE PASS (revisão 2026-12-15)
+         Regras SOMENTE para tablet/celular: tudo vive dentro de
+         media queries de max-width. O desktop não muda em nada.
+         ============================================================ */
+
+      /* ---------- Geral: sem rolagem horizontal, safe-area, toque fácil ---------- */
+      @media (max-width:900px){
+        html{ overflow-x:hidden; overflow-x:clip; }
+        body{ overflow-x:hidden; overflow-x:clip; }
+        a, button{ touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+        .wrap{ padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+        section.block{ padding-top:46px; }
+        .sec-sub{ font-size:.95rem; line-height:1.55; }
+        /* campos com 16px: impede o zoom automático do iOS ao focar no campo */
+        .cform input, .cform textarea, .cform select,
+        .su-body input, .su-body textarea, .su-body select{ font-size:16px; }
+      }
+      @media (max-width:640px){
+        .btn{ min-height:48px; }
+        .btn-sm{ min-height:44px; }
+        .mypos{ min-height:44px; }
+      }
+
+      /* ---------- Topo / navegação ---------- */
+      @media (max-width:640px){
+        header.site{ padding-top:calc(12px + env(safe-area-inset-top, 0px)); }
+        .site-in{ align-items:center; gap:12px; }
+        nav.pillnav{ padding:5px 5px 5px 8px; }
+        nav.pillnav a{ min-height:44px; padding:10px 11px; font-size:.86rem; }
+      }
+      @media (max-width:380px){
+        /* telas bem estreitas: marca em cima, navegação embaixo, sem apertar */
+        .site-in{ flex-direction:column; align-items:center; gap:10px; }
+        .brand{ padding-top:0; }
+        .hero-in{ padding-top:162px; }
+      }
+
+      /* ---------- Hero ---------- */
+      @media (max-width:640px){
+        .hero-ctas{ gap:18px; margin-top:30px; }
+        .seal{ max-width:100%; justify-content:center; text-align:center; }
+      }
+      @media (max-width:480px){
+        .hero h1{ font-size:2.5rem; }
+        .hero p.sub{ font-size:1.06rem; line-height:1.5; }
+        .hero-ctas{ flex-direction:column; align-items:stretch; max-width:330px; margin-left:auto; margin-right:auto; }
+        .hero-ctas .btn{ width:100%; padding:16px 24px; }
+        .hero-link{ text-align:center; padding:12px 4px; }
+      }
+
+      /* ---------- Pódio / Ranking ---------- */
+      @media (max-width:640px){
+        /* "MEUS SISTEMAS" no tamanho mínimo antigo estourava telas de 360px */
+        .rank-title{ font-size:clamp(2.1rem, 11.5vw, 3.4rem); }
+        .sponsor .btn{ margin-left:0; }
+      }
+      @media (max-width:480px){
+        .rank-stats{ font-size:.82rem; gap:7px; }
+        .pod-foot .btn{ width:100%; max-width:340px; }
+        .sponsor{ padding:26px 20px; }
+        .sponsor h3{ font-size:1.35rem; }
+        .sponsor .btn{ width:100%; }
+        .tabs button{ padding:10px 14px; font-size:.86rem; }
+        .rule{ padding:18px 14px; }
+        .hall-card .himg{ height:170px; }
+      }
+
+      /* ---------- Quem eu sou ---------- */
+      @media (max-width:768px){
+        .char-card{ max-width:430px; }
+        .char-card__cta{ min-height:48px; display:flex; align-items:center; justify-content:center; }
+        /* os 4 botões sociais viram grade 2x2, com toque fácil */
+        .char-skills__footer{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+        .char-skills__footer .btn{ flex:none; width:100%; white-space:normal; min-height:54px; padding:12px 14px; font-size:.9rem; line-height:1.2; text-align:center; }
+      }
+      @media (max-width:480px){
+        .char-card{ max-width:100%; }
+        .char-card__photo{ height:280px; }
+        .char-card__badges{ padding:14px 14px 0; gap:7px; }
+        .char-card__badge{ font-size:.72rem; padding:6px 8px; min-height:32px; }
+        .char-skills__bio{ font-size:.94rem; line-height:1.7; }
+      }
+
+      /* ---------- Projetos: 2 colunas no celular, 1 só abaixo de 360px ---------- */
+      @media (max-width:700px){
+        #mercadoGrid{ grid-template-columns:repeat(2,1fr); gap:10px; }
+        .vc-body{ padding:10px 10px 11px; }
+        .vc-note{ font-size:.82rem; }
+        .vc-btn{ min-height:44px; padding:11px 4px; font-size:.76rem; }
+        .vc-wa{ flex:0 0 44px; width:44px; }
+      }
+      @media (max-width:359px){
+        #mercadoGrid{ grid-template-columns:1fr; }
+      }
+
+      /* ---------- Plataforma ---------- */
+      @media (max-width:760px){
+        #plataforma .plat-sub{ max-width:none; font-size:1rem; }
+        #plataforma .plat-checks li{ font-size:.96rem; margin-bottom:10px; }
+        #plataforma .plat-wa{ display:flex; width:100%; justify-content:center; min-height:48px; align-items:center; }
+      }
+      @media (max-width:480px){
+        #plataforma .plat-title{ font-size:1.55rem; }
+        #plataforma .plat-btn{ display:block; text-align:center; padding:16px 20px; }
+        #plataforma .plat-caption{ font-size:.88rem; }
+      }
+
+      /* ---------- Serviços (leque): cartão central ~86% da tela, laterais só espiando ---------- */
+      @media (max-width:560px){
+        .leque-section{ padding:54px 0 30px; min-height:0; }
+        .leque-card{ width:min(86vw, 344px); margin-left:calc(min(86vw, 344px) / -2); padding:26px 22px; min-height:448px; }
+        .leque-arrow{ width:44px; height:44px; }
+        .leque-card__list li{ font-size:.88rem; }
+        .leque-card__cta a{ min-height:48px; display:flex; align-items:center; justify-content:center; }
+        /* dots com área de toque maior, visual igual */
+        .leque-dots{ gap:2px; margin-top:18px; }
+        .leque-dot{ width:26px; height:26px; background:transparent; position:relative; }
+        .leque-dot::after{ content:""; position:absolute; left:50%; top:50%; width:10px; height:10px; border-radius:50%; background:var(--parch-deep); transform:translate(-50%,-50%); transition:background .2s, transform .2s; }
+        .leque-dot.active{ background:transparent; transform:none; }
+        .leque-dot.active::after{ background:var(--gold); transform:translate(-50%,-50%) scale(1.3); }
+      }
+
+      /* ---------- Clientes: tiles proporcionais no celular ---------- */
+      @media (max-width:480px){
+        .cli-tile{ width:128px; margin-right:10px; }
+        .cli-tile > div{ height:96px !important; margin-bottom:6px !important; }
+        .cli-tile img{ max-height:88px !important; }
+        .cli-row + .cli-row{ margin-top:10px; }
+        .cli-carousel{ padding:4px 0; }
+      }
+
+      /* ---------- Cases ---------- */
+      @media (max-width:480px){
+        #cases .case-card{ padding:18px; }
+        #cases .case-card__preview{ margin:-18px -18px 6px; }
+        #cases .case-card__link{ align-self:stretch; }
+        #cases .case-card__text{ font-size:.9rem; }
+      }
+
+      /* ---------- Extensões ---------- */
+      @media (max-width:640px){
+        #extGrid{ gap:12px !important; }
+        #extGrid h4{ font-size:.95rem !important; }
+        #extGrid p{ font-size:.85rem !important; }
+      }
+
+      /* ---------- Inove ---------- */
+      @media (max-width:640px){
+        #inove{ padding-top:52px !important; padding-bottom:52px !important; }
+      }
+
+      /* ---------- Rodapé e diálogos ---------- */
+      @media (max-width:640px){
+        .foot-in{ padding:150px 0 30px; }
+        .foot-grid{ gap:20px; }
+        .foot-brand{ font-size:1.45rem; }
+        .foot-links a{ display:inline-flex; align-items:center; min-height:44px; }
+        .foot-base{ font-size:.8rem; }
+        .dlg-body{ padding:20px 18px 24px; }
+        .dlg-body h2{ font-size:1.45rem; }
+        .su-body{ padding:24px 20px 28px; }
+        .dlg-actions .btn{ flex:1 1 140px; }
+      }
+    </style>
   </head>
   <body class="pre-on">
     <div id="preloader" role="status" aria-label="Carregando o site">
