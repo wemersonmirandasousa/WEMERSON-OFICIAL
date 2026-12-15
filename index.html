@@ -830,7 +830,7 @@
 .char-card__stat{text-align:center}
 .char-card__stat-val{font-family:'Cinzel',serif;font-size:1.4rem;font-weight:700;color:var(--blue);display:block}
 .char-card__stat-key{font-size:.7rem;font-family:'Montserrat',sans-serif;color:var(--ink);opacity:.55}
-.char-card__badges{display:flex;flex-wrap:wrap;gap:6px;padding:16px 16px 0;justify-content:center}
+.char-card__badges{display:flex;flex-wrap:wrap;gap:8px 6px;padding:16px 16px 0;justify-content:space-between}
 .char-card__badge{background:var(--parch);border:1px solid var(--parch-deep);border-radius:16px;padding:4px 12px;font-size:.78rem;font-weight:600;color:var(--ink)}
 .char-card__cta{display:block;margin:20px 16px 0;text-align:center;padding:12px;border-radius:12px;background:var(--blue);color:#fff;font-family:'Montserrat',sans-serif;font-weight:700;font-size:.9rem;text-decoration:none;transition:opacity .2s}
 .char-card__cta:hover{opacity:.85}
@@ -844,7 +844,8 @@
 .skill-bar__val{font-family:'Oswald',sans-serif;font-size:.78rem;font-weight:700;color:var(--blue);letter-spacing:.04em}
 .skill-bar__track{background:var(--parch-deep);border-radius:4px;height:7px}
 .skill-bar__fill{height:100%;border-radius:4px;background:var(--blue);transition:width .6s ease}
-.char-skills__footer{display:flex;gap:12px;flex-wrap:wrap}
+.char-skills__footer{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;width:100%}
+.char-skills__footer .btn{flex:1 1 150px;white-space:nowrap}
 @media(max-width:1024px){.char-sheet{grid-template-columns:260px 1fr;gap:32px}}
 @media(max-width:768px){.char-sheet{grid-template-columns:1fr}.char-card{max-width:360px;margin:0 auto}.char-skills__columns{grid-template-columns:1fr}}
 
@@ -1040,6 +1041,8 @@
             <div class="char-skills__footer">
               <a class="btn btn-blue" href="https://www.youtube.com/@WEMERSONOFCW" target="_blank" rel="noopener">Assistir no YouTube</a>
               <a class="btn btn-ghost" href="https://github.com/wemersonmirandasousa" target="_blank" rel="noopener">Ver no GitHub</a>
+              <a class="btn btn-blue" href="https://www.facebook.com/wemersonmirandasousaw" target="_blank" rel="noopener">Facebook</a>
+              <a class="btn btn-ghost" href="https://www.instagram.com/wemerson.ofcw" target="_blank" rel="noopener">Instagram</a>
             </div>
           </div>
         </div>
