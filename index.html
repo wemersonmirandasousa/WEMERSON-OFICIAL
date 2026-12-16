@@ -1132,23 +1132,36 @@
     </style>
 
     <style>
-    /* CONSOLIDACAO QUEM EU SOU (2026-12-15): pilulas exatamente iguais, stats equilibradas, alturas iguais.
+    /* CONSOLIDACAO QUEM EU SOU (2026-12-15; revisao 2026-12-16): pilulas exatamente iguais, stats
+       equilibradas, alturas iguais SEM vao concentrado.
        Causa raiz das pilulas desiguais: grid 1fr = minmax(auto,1fr); o minimo automatico e o min-content
        do rotulo com white-space:nowrap, entao a coluna do rotulo longo ("Automacao Fiscal") forcava sua
-       largura e a outra encolhia. Correcao definitiva: colunas minmax(0,1fr) + item min-width:0. */
-    .char-card__badges{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-    .char-card__badge{ min-width:0; width:100%; white-space:normal; display:flex; align-items:center; justify-content:center; text-align:center; }
-    .char-card__stats{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+       largura e a outra encolhia. Correcao definitiva: colunas minmax(0,1fr) + item min-width:0.
+       Causa raiz da chave em 3 linhas: .char-card__stat-key era display:flex; dentro de um contêiner
+       flex o <br> nao quebra a linha (as duas metades viram itens flex e se rearranjam, gerando a 3a
+       linha). Correcao: display:block, que respeita o <br> (2 linhas exatas) + min-height de 2 linhas.
+       Causa raiz do buraco no bloco da direita: com a secao esticada (stretch), o rodape com
+       margin-top:auto empurrava os botoes pro fim e concentrava TODA a folga (~200px) num unico vao
+       entre as barras e os botoes. Correcao: a area das colunas absorve a folga (flex:1) e as barras
+       se distribuem dentro de cada coluna (space-between); o rodape volta ao espacamento normal de
+       28px (o margin-bottom das colunas). No cartao, a folga (quando ele e o lado mais curto) se
+       distribui entre os blocos via space-between, sem acumular acima do CTA. */
+    .char-card__badges{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:1fr; gap:8px; }
+    .char-card__badge{ min-width:0; width:100%; height:100%; white-space:normal; display:flex; align-items:center; justify-content:center; text-align:center; }
+    .char-card__stats{ grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:1fr; }
     .char-card__stat{ display:flex; flex-direction:column; align-items:center; }
-    .char-card__stat-key{ display:flex; align-items:center; justify-content:center; text-align:center; line-height:1.3; min-height:2.6em; }
+    .char-card__stat-key{ display:block; text-align:center; line-height:1.3; min-height:2.6em; }
     @media(min-width:1024px){
       .char-sheet{ align-items:stretch; }
-      .char-card{ display:flex; flex-direction:column; height:100%; }
-      .char-card__cta{ margin-top:auto; }
+      .char-card{ display:flex; flex-direction:column; height:100%; justify-content:space-between; }
+      .char-card__cta{ margin-top:20px; }
       .char-skills{ display:flex; flex-direction:column; height:100%; }
+      .char-skills__columns{ flex:1 1 auto; }
+      .char-skills__columns>div{ display:flex; flex-direction:column; justify-content:space-between; }
+      .char-skills__columns>div .skill-bar:last-child{ margin-bottom:0; }
       /* margin-bottom de 5px compensa a sombra dura dos botoes (~5px abaixo da caixa),
          que fazia a fileira de botoes parecer terminar abaixo da base do cartao. */
-      .char-skills__footer{ margin-top:auto; margin-bottom:5px; }
+      .char-skills__footer{ margin-top:0; margin-bottom:5px; }
     }
         .foot-social{ margin-top:16px; }
     </style>
@@ -1309,6 +1322,7 @@
               <span class="char-card__badge">Agentes de IA</span>
               <span class="char-card__badge">NF-e / NFS-e</span>
               <span class="char-card__badge">Autônomo</span>
+              <span class="char-card__badge">Sistemas Fiscais</span>
             </div>
             <a class="char-card__cta" href="https://wa.me/5538998215816?text=Quero%20conhecer%20os%20sistemas" target="_blank" rel="noopener">Falar comigo</a>
           </div>
