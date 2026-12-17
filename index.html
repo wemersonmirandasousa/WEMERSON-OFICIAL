@@ -1407,86 +1407,121 @@
       .gh-dot{ width:10px; height:10px; border-radius:50%; display:inline-block; }
       .gh-stat{ display:inline-flex; align-items:center; gap:4px; }
       .gh-stat svg{ width:13px; height:13px; fill:currentColor; }
+      .gh-badge{ font-family:"Oswald",sans-serif; font-size:.58rem; font-weight:700; letter-spacing:.08em; background:#efe7d6; color:#7a6c4f; border:1px solid #ddd0b4; border-radius:20px; padding:2px 7px; white-space:nowrap; }
+      .gh-name-row{ display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+      .gh-filter{ flex:1; min-width:170px; max-width:340px; font:inherit; font-size:.9rem; padding:10px 14px; border-radius:30px; border:1px solid rgba(0,0,0,.18); background:#fff; color:var(--ink); }
+      .gh-filter:focus{ outline:2px solid var(--blue,#1f5fa8); outline-offset:1px; }
+      .gh-more-wrap{ text-align:center; margin-top:18px; }
+      .gh-empty{ color:#57503f; font-weight:500; margin:10px 0 4px; }
       </style>
       <section class="block wrap" id="github">
         <div class="sec-head">
           <h2><span class="it">GitHub</span></h2>
           <span class="orn">· Ψ ·</span>
         </div>
-        <p class="sec-sub">Meus repositórios públicos, direto do GitHub.</p>
+        <p class="sec-sub">Todos os meus repositórios no GitHub. Os privados aparecem como prévia: o card mostra o que é cada projeto, e o link abre assim que o repositório estiver público.</p>
         <div class="gh-bar">
           <span class="gh-count" id="ghCount"></span>
+          <input class="gh-filter" id="ghFilter" type="search" placeholder="Buscar repositório..." aria-label="Buscar repositório">
           <a class="btn btn-ink" href="https://github.com/wemersonmirandasousa?tab=repositories" target="_blank" rel="noopener">Ver tudo no GitHub</a>
         </div>
-        <p class="gh-loading" id="ghLoading">Carregando repositórios...</p>
         <div id="ghGrid"></div>
+        <p class="gh-empty" id="ghEmpty" style="display:none">Nenhum repositório encontrado com essa busca.</p>
+        <div class="gh-more-wrap"><button class="btn btn-ink" id="ghMore" type="button"></button></div>
       </section>
       <script>
       (function(){
+        var REPOS = [{"n": "wecad", "d": "WECAD - sistema 3D de projetos de energia solar", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "prospector-web", "d": "Versao web do Prospector.", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "WEMERSON-OFICIAL", "d": "Ranking público semanal de SaaS feitos por devs — recriação com arte própria", "l": "HTML", "p": 0, "s": 0, "f": 0}, {"n": "boletobot-desktop", "d": "Aplicativo BoletoBot Desktop para Windows", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "ATTALPHA", "d": "ATT Alpha — projeto de atendimento da Alpha Sistemas.", "l": "", "p": 0, "s": 0, "f": 0}, {"n": "assistente-alpha", "d": "Assistente Alpha — assistente de desktop com IA (produto Alpha Sistemas)", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "prospector-base-cnpj", "d": "Base aberta de CNPJ da Receita Federal em Parquet, para o PROSPECTOR", "l": "", "p": 1, "s": 0, "f": 0}, {"n": "assistente-download", "d": "Downloads do ASSISTENTE (ALPHA SISTEMAS)", "l": "", "p": 1, "s": 0, "f": 0}, {"n": "dabliu-licencas-painel", "d": "Painel de licencas da Dabliu Tec.", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "prospector-download", "d": "Instalador do PROSPECTOR (so downloads)", "l": "", "p": 1, "s": 0, "f": 0}, {"n": "prospector", "d": "Prospector — encontra empresas com perfil para os servicos do escritorio contabil, com os dados prontos para a abordagem.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "dabliu-desk", "d": "DABLIU DESK - build iOS/Android/Windows", "l": "Rust", "p": 1, "s": 0, "f": 0}, {"n": "dabliu-licenca-keepalive", "d": "Servico que mantem as licencas da Dabliu ativas (keepalive).", "l": "", "p": 1, "s": 0, "f": 0}, {"n": "estudio-ia", "d": "Estudio de IA — producao e experimentos com inteligencia artificial.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "prospector-backup", "d": "Copia de seguranca do projeto Prospector.", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "emissor-pandora", "d": "Emissor Pandora — projeto de emissor fiscal.", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "magnu-continuidade", "d": "Continuidade e manutencao do MAGNU, o ERP da Lidera Agro.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "assistencia-tecnica-backup", "d": "Copia de seguranca do projeto Assistencia tecnica.", "l": "PHP", "p": 1, "s": 0, "f": 0}, {"n": "chat-whatsapp-chatgpt", "d": "Chat de WhatsApp com ChatGPT integrado.", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "rpa-junta-comercial", "d": "Automacao (RPA) para servicos da Junta Comercial.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "anotado-backup", "d": "Copia de seguranca do projeto Anotado.", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "conversor-folha-backup", "d": "Copia de seguranca do projeto Conversor folha.", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "agente-remoto", "d": "Agente de acesso e suporte remoto.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "boletobot-backup", "d": "Copia de seguranca do projeto Boletobot.", "l": "PHP", "p": 1, "s": 0, "f": 0}, {"n": "disparador-foto-whatsapp", "d": "Disparador de fotos pelo WhatsApp.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "bancada-ios", "d": "Bancada de testes no iOS.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "consultor-cbenef-nacional-backup", "d": "Copia de seguranca do projeto Consultor cbenef nacional.", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "extensoes-desenvolvendo", "d": "Extensoes de navegador em desenvolvimento.", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "agente-de-atendimento", "d": "Agente de atendimento automatico no WhatsApp com IA.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "romaneios-lidera-backup", "d": "Copia de seguranca do projeto Romaneios lidera.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "otimizador-windows-backup", "d": "Copia de seguranca do projeto Otimizador windows.", "l": "PowerShell", "p": 1, "s": 0, "f": 0}, {"n": "automacao-emissao-notas", "d": "Automacao de emissao de notas fiscais.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "extensoes-criadas", "d": "Extensoes de navegador criadas por mim.", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "ponte-sefaz-backup", "d": "Copia de seguranca do projeto Ponte SEFAZ.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "extrator-whatsapp", "d": "Extrator de dados e contatos do WhatsApp.", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "extensoes-compradas", "d": "Extensoes de navegador adquiridas de terceiros.", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "assistente-backup", "d": "Base do assistente pessoal por voz e WhatsApp.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "secretario-whatsapp-backup", "d": "Copia de seguranca do projeto Secretario whatsapp.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "agro-facil-backup", "d": "Copia de seguranca do projeto Agro facil.", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "eu-faco", "d": "EU FACO — servicos e tarefas sob demanda.", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "recitativos-biblicos-backup", "d": "Copia de seguranca do projeto Recitativos biblicos.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "ocr-pdf-to-docx", "d": "OCR de PDF para Word — converte PDF escaneado em documento editavel.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "garimpo-backup", "d": "Copia de seguranca do projeto Garimpo.", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "extensao-danfe-nfa-lote", "d": "Extensao que gera o DANFE da NFA-e em lote.", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "emissor-nfe-desktop", "d": "Emissor NF-e Desktop — nota fiscal eletronica no computador.", "l": "C#", "p": 1, "s": 0, "f": 0}, {"n": "consultor-cbenef-sp-backup", "d": "Copia de seguranca do projeto Consultor cbenef sp.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "copiloto-backup", "d": "Copia de seguranca do projeto Copiloto.", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "fecha-mes", "d": "Fecha Mes — automacao do fechamento mensal contabil.", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "template-seabra-backup", "d": "Copia de seguranca do projeto Template seabra.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "emissor-nfe-web-backup", "d": "Copia de seguranca do projeto Emissor NF-e web.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "assistencia-tecnica-web", "d": "Versao web do sistema de assistencia tecnica.", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "site-grupo-magnu", "d": "Site do Grupo Magnu.", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "campinas-burguer-backup", "d": "Copia de seguranca do projeto Campinas burguer.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "convite-casamento", "d": "Convite de casamento digital.", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "piloto-backup", "d": "Copia de seguranca do projeto Piloto.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "ad-contabilidade-backup", "d": "Copia de seguranca do projeto Sistema da AD Contabil.", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "ptv-gerador-backup", "d": "Copia de seguranca do projeto PTV gerador.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "disparador-sms-backup", "d": "Copia de seguranca do projeto Disparador SMS.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "olho-de-deus", "d": "Olho de Deus — modulo de visao e monitoramento (experimental).", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "automacao-new", "d": "Automacao new.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "automacao-spartacus", "d": "Automacao spartacus.", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "painel-de-checkouts", "d": "Painel de checkouts e vendas.", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "raio-x-backup", "d": "Copia de seguranca do projeto Raio x.", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "api-consultores-fiscais-backup", "d": "Copia de seguranca do projeto API consultores fiscais.", "l": "PLpgSQL", "p": 1, "s": 0, "f": 0}, {"n": "scripts-bat-windows", "d": "Scripts .bat windows.", "l": "Batchfile", "p": 1, "s": 0, "f": 0}, {"n": "automacao-shelby", "d": "Automacao shelby.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "indexador-ao-supabase", "d": "Indexador ao Supabase — envia e organiza dados no Supabase.", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "automacao-morpheus", "d": "Automacao morpheus.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "extrator-de-leads-backup", "d": "Copia de seguranca do projeto Extrator de leads.", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "consulta-optantes-receita", "d": "Consulta de Optantes do Simples Nacional na Receita Federal.", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "buscador-nfse-jaiba", "d": "Buscador de NFS-e de Jaiba/MG.", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "automacao-caleb", "d": "Automacao caleb.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "buscador-nfse-lote-jaiba", "d": "Buscador de NFS-e de Jaiba/MG em lote.", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "baixador-nfse-portal-nacional", "d": "Baixador de NFS-e do Portal Nacional.", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "wdesk-backup", "d": "Copia de seguranca do projeto Wdesk.", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "emissor-notas-jaiba", "d": "Emissor de notas usado em Jaiba/MG.", "l": "", "p": 1, "s": 0, "f": 0}, {"n": "emissor-nfa-siare", "d": "Robo emissor de NFA-e no SIARE.", "l": "", "p": 1, "s": 0, "f": 0}, {"n": "newsletter-icms", "d": "Newsletter sobre ICMS.", "l": "", "p": 1, "s": 0, "f": 0}, {"n": "extrator-icms-monofasico", "d": "Extrator de ICMS monofasico.", "l": "", "p": 1, "s": 0, "f": 0}, {"n": "classificador-fiscal-ncm", "d": "Classificador fiscal por NCM.", "l": "", "p": 1, "s": 0, "f": 0}, {"n": "analista-pgdas-notebook", "d": "Analista de PGDAS — analise em notebook.", "l": "", "p": 1, "s": 0, "f": 0}, {"n": "analista-pgdas-dashboard", "d": "Analista de PGDAS — painel de analise.", "l": "", "p": 1, "s": 0, "f": 0}, {"n": "analista-fluxo-caixa", "d": "Analista de fluxo de caixa.", "l": "", "p": 1, "s": 0, "f": 0}, {"n": "analista-atendimentos-whatsapp", "d": "Analista de atendimentos do WhatsApp.", "l": "", "p": 1, "s": 0, "f": 0}, {"n": "supabase-ponte-sefaz", "d": "Banco de dados (Supabase) da PONTE SEFAZ.", "l": "", "p": 1, "s": 0, "f": 0}, {"n": "supabase-lidera-alianca", "d": "Banco de dados (Supabase) dos projetos Lidera Agro e Alianca Alimentos.", "l": "", "p": 1, "s": 0, "f": 0}, {"n": "supabase-cbenef", "d": "Banco de dados (Supabase) do Consultor CBENEF.", "l": "", "p": 1, "s": 0, "f": 0}, {"n": "supabase-admin-w", "d": "Banco de dados (Supabase) do painel Admin W.", "l": "", "p": 1, "s": 0, "f": 0}, {"n": "carrossel-stories", "d": "Gerador de carrosseis e stories.", "l": "", "p": 1, "s": 0, "f": 0}, {"n": "nfa-automation-backup", "d": "Copia de seguranca do projeto NFA-e automation.", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "bright-ideas-7bae2ed8", "d": "Projeto web criado em construtor de IA (previa do repositorio).", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "mogi-alerta-sistema-de-seguran-a-ltda", "d": "Sistema de alerta e seguranca para empresa de Mogi/SP.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "TATIANA-ALCARAZ", "d": "Projeto web para Tatiana Alcaraz.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "segundo-cerebro-obsidian", "d": "Segundo cerebro no Obsidian — notas e conhecimento organizados.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "project-placeholder", "d": "Projeto web criado em construtor de IA (previa do repositorio).", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "consultaderegime", "d": "Consulta de regime tributario.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "conversor-folha-dominio", "d": "Conversor Folha: espelho de ponto para TXT de 43 colunas do Dominio (Thomson Reuters). Fonte 1.2.1 reconstruido + build 1.2.2.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "emissao-server", "d": "Servidor de emissao fiscal.", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "emissor-nfe-web", "d": "Emissor de NF-e web: replica do emissor do Sebrae (Next.js + Supabase)", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "magnu-web", "d": "Versao web do MAGNU, o ERP da Lidera Agro.", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "magnu-agente", "d": "Agente de WhatsApp do MAGNU rodando no Render, sem depender do PC do escritorio", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "wdask-licencas", "d": "Sistema de licencas do W Desk.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "bright-ideas", "d": "Projeto web criado em construtor de IA (previa do repositorio).", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "untitled-project", "d": "Projeto web criado em construtor de IA (previa do repositorio).", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "heartfelt-connections-38", "d": "Projeto web criado em construtor de IA (previa do repositorio).", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "contabilidade", "d": "Projeto web criado em construtor de IA (previa do repositorio).", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "copiloto", "d": "COPILOTO — a extensao do MAGNU que age pelo site e confere no banco", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "your-happy-helper", "d": "Projeto web criado em construtor de IA (previa do repositorio).", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "robo-campo", "d": "Robo para o campo e o agro.", "l": "", "p": 1, "s": 0, "f": 0}, {"n": "agricultor", "d": "Projeto web criado em construtor de IA (previa do repositorio).", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "pecuarista", "d": "Projeto web criado em construtor de IA (previa do repositorio).", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "mei", "d": "Projeto web criado em construtor de IA (previa do repositorio).", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "contabilidade-w", "d": "Projeto web criado em construtor de IA (previa do repositorio).", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "my-cozy-corner", "d": "Projeto web criado em construtor de IA (previa do repositorio).", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "sweet-connections", "d": "Projeto web criado em construtor de IA (previa do repositorio).", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "ponte-worker", "d": "Worker da PONTE SEFAZ — processamento em segundo plano.", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "magnu-app", "d": "Aplicativo do MAGNU.", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "emissor-nfe-romaneio", "d": "Emissor de NF-e com romaneio.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "magnu-pimenta", "d": "Modulo de pimenta do MAGNU.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "adminw", "d": "Painel de administracao W.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "boletobot", "d": "Cobranca de boletos do Omie por WhatsApp e e-mail", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "boletobot-online", "d": "Cobranca de boletos por WhatsApp e e-mail como ferraenta do ADMINW: enviador no Render, painel na Vercel dados no Supabase.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "CONSULTA-NFE", "d": "Consulta de NF-e.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "contabilidade-diony", "d": "Site de contabilidade (Diony).", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "acao-contabil", "d": "Site da Acao Contabilidade, de Mogi das Cruzes/SP.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "ad-contabilidade-8fa89b6b", "d": "Ad contabilidade 8fa89b6b.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "magnu-extensao", "d": "Extensao do MAGNU para o navegador.", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "magnu-galpao", "d": "Modulo de galpao e estoque do MAGNU.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "magnu-gestor-pimenta", "d": "Gestor de pimenta do MAGNU.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "magnu-gestor", "d": "Gestor do MAGNU.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "emissor-ponte-sefaz-lidera-agro-dfcce9ee", "d": "Emissor PONTE SEFAZ configurado para a Lidera Agro.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "emissor-ponte-sefaz-alianca-alimentos", "d": "Emissor PONTE SEFAZ configurado para a Alianca Alimentos.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "emissor-ponte-sefaz-lidera-agro", "d": "Emissor PONTE SEFAZ configurado para a Lidera Agro.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "emissor-ponte-sefaz-alian-a-alimentos", "d": "Emissor PONTE SEFAZ configurado para a Alianca Alimentos.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "pixel-perfect-page-940", "d": "Projeto web criado em construtor de IA (previa do repositorio).", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "scripts-windows", "d": "Correcoes e manutencao do Windows: teclado ABNT2, Print Screen travado e memoria", "l": "PowerShell", "p": 1, "s": 0, "f": 0}, {"n": "agente-ia-vendas", "d": "Assistente de WhatsApp para empresas: executavel unico, sem servidor.", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "wemerson-site", "d": "Portfolio dos sistemas (wemerson-site.vercel.app)", "l": "CSS", "p": 1, "s": 0, "f": 0}, {"n": "ptv-gerador", "d": "Gera a Solicitacao de PTV do IMA a partir do CFO e do CRLV", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "campinas-burguer", "d": "Delivery, painel e robo de WhatsApp da Campinas Burguer (Jaiba-MG)", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "assistente-pessoal", "d": "Assistente pessoal — copia com o app Android", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "assistente-acao-contabil", "d": "ALFRED da Acao Contabil: catalogo de documentos, voz e WhatsApp embutido", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "alianca-alimentos-site", "d": "Site da Alianca Alimentos — pimentas em conserva", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "alfred-documents", "d": "ALFRED — assistente de voz Gemini Live (copia de Documents)", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "alfred-desktop", "d": "ALFRED — assistente de voz Gemini Live (copia do Desktop)", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "ai-edita", "d": "Ai Edita — edicao de video com IA, versao portatil", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "adcontabilidade-controladoria", "d": "Site da AD Contabilidade e Controladoria (Picos-PI)", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "acao-contabil-site", "d": "Site institucional da Acao Contabil (Mogi das Cruzes)", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "wemerson-main", "d": "Projeto principal do site Wemerson (versao de trabalho).", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "ad-contabilidade-site", "d": "Site da AD Contabil.", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "romaneios-lidera", "d": "Motor de romaneios da LIDERA", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "recitativos-biblicos", "d": "Gerador de fichas de recitativos biblicos", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "nfa-automation", "d": "Robo que emite NFA-e no SIARE a partir do romaneio", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "extensao-zap-export-audit", "d": "Extensao Chrome — exporta e audita conversas do WhatsApp", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "extensao-welov", "d": "Extensao Chrome — WELOV", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "extensao-suite-unificada", "d": "Extensao Chrome — suite unificada de ferramentas", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "extensao-extrator-leads", "d": "Extensao Chrome — extrator de leads", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "extensao-conferencia-ecac", "d": "Extensao Chrome — conferencia de tributos federais no eCAC", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "extensao-baixar-nfse", "d": "Extensao Chrome — baixar NFS-e (Diony)", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "extensao-baixar-nfse-sintese", "d": "Extensao Chrome — baixar NFS-e sintese (Diony)", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "extensao-baixar-nfse-lote", "d": "Extensao Chrome — baixar NFS-e em lote (Diony)", "l": "JavaScript", "p": 1, "s": 0, "f": 0}, {"n": "disparador-fotos-whatsapp", "d": "Disparador de fotos e mensagens em lote pelo WhatsApp", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "consultor-cbenef-sp", "d": "Consulta cBenef de Sao Paulo, funciona sem internet", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "consultor-cbenef-nacional", "d": "Consulta do codigo de beneficio fiscal (cBenef) de qualquer estado", "l": "HTML", "p": 1, "s": 0, "f": 0}, {"n": "classificador-regras-fiscais", "d": "Classificador de regras fiscais por NCM, regime e atividade", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "bot-whatsapp-chatgpt", "d": "Bot que liga o WhatsApp ao ChatGPT", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "api-consultores-fiscais", "d": "API e base Supabase das 15 consultas fiscais (CFOP, NCM, CEST, CNAE, reforma IBS/CBS)", "l": "PLpgSQL", "p": 1, "s": 0, "f": 0}, {"n": "alfred-assistente", "d": "ALFRED — assistente de voz e WhatsApp que opera o PC e cataloga os documentos do escritorio", "l": "Python", "p": 1, "s": 0, "f": 0}, {"n": "otimizador-windows", "d": "Otimizador e limpeza do Windows em PowerShell, com desfazer", "l": "PowerShell", "p": 1, "s": 0, "f": 0}, {"n": "LIDERA-AGRO", "d": "Site e sistema da Lidera Agro.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "ALIANCA-ALIMENTOS", "d": "Site e sistema da Alianca Alimentos.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "nfe-emissor", "d": "Emissor de NF-e.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "agro-food-insights", "d": "Painel de dados do agro e de alimentos.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "hugs-code", "d": "Projeto web criado em construtor de IA (previa do repositorio).", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "base", "d": "Projeto web criado em construtor de IA (previa do repositorio).", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "missor", "d": "Projeto web criado em construtor de IA (previa do repositorio).", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "alian-a-fiscal-connect", "d": "Projeto fiscal conectado da Alianca Alimentos.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "label-enhancer-suite", "d": "Ferramenta web para melhorar etiquetas e rotulos.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "pagamentosmagnu", "d": "Pagamentos do MAGNU.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "nfe-magnu", "d": "Emissao de NF-e dentro do MAGNU.", "l": "PHP", "p": 1, "s": 0, "f": 0}, {"n": "form-shape-shifter", "d": "Projeto web criado em construtor de IA (previa do repositorio).", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "AD-CONTABILIDADE", "d": "Projeto da AD Contabilidade.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "wemerson", "d": "Projeto web criado em construtor de IA (previa do repositorio).", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "GERADOR-FLUXO-CAIXA", "d": "Gerador Fluxo Caixa.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "AUTOMACOES-MAKE", "d": "Automacoes Make.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "BUSCADOR-CNAE", "d": "Buscador CNAE.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "CALCULADORA-MULTA-JUROS-DARF-DAS", "d": "Calculadora Multa Juros DARF DAS.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "API-WEMERSON-V2", "d": "API do Wemerson — versao 2.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "CONSULTA-NFE-V2", "d": "Consulta NF-e V2.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "ANALISE-CONTAS-PAGAR-MAKE", "d": "Analise Contas Pagar Make.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "ANALISE-FISCAL-EM-MASSA", "d": "Analise Fiscal EM Massa.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "CONVERSOR-EXTRATO-OFX", "d": "Conversor Extrato OFX.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "CONSULTA-NCM", "d": "Consulta NCM.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "ANALISE-CONTAS-PAGAR-OMIE", "d": "Analise Contas Pagar Omie.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "PLATAFORMA-FISCAL-COMPLETA", "d": "Plataforma Fiscal Completa.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "SISTEMA-WEMERSON-PLATAFORMA", "d": "Sistema Wemerson Plataforma.", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "EMISSOR-NFE-PHP-BACKEND", "d": "Backend em PHP do emissor de NF-e.", "l": "PHP", "p": 1, "s": 0, "f": 0}, {"n": "EMISSOR-NFSE-NACIONAL", "d": "NFS-e + NF-e SaaS — Emissor Padrao Nacional com NestJS, Next.js e Prisma", "l": "TypeScript", "p": 1, "s": 0, "f": 0}, {"n": "hbb_common", "d": "Biblioteca compartilhada do RustDesk (fork).", "l": "Rust", "p": 0, "s": 0, "f": 0}, {"n": "rustdesk", "d": "An open-source remote desktop application designed for self-hosting, as an alternative to TeamViewer.", "l": "Rust", "p": 0, "s": 0, "f": 0}];
         var grid = document.getElementById('ghGrid');
         var count = document.getElementById('ghCount');
-        var loading = document.getElementById('ghLoading');
+        var filter = document.getElementById('ghFilter');
+        var moreBtn = document.getElementById('ghMore');
+        var emptyMsg = document.getElementById('ghEmpty');
         if(!grid) return;
-        var LANG_COLORS = {'HTML':'#e34c26','CSS':'#563d7c','JavaScript':'#f1e05a','TypeScript':'#3178c6','Python':'#3572A5','Rust':'#dea584','C#':'#178600','C++':'#f34b7d','C':'#555555','Java':'#b07219','PHP':'#4F5D95','Shell':'#89e051','PowerShell':'#012456','Go':'#00ADD8','Ruby':'#701516','Vue':'#41b883','Dart':'#00B4AB','Kotlin':'#A97BFF','Swift':'#F05138','Lua':'#000080','Jupyter Notebook':'#DA5B0B','Dockerfile':'#384d54','Batchfile':'#C1F12E'};
+        var LANG_COLORS = {'HTML':'#e34c26','CSS':'#563d7c','JavaScript':'#f1e05a','TypeScript':'#3178c6','Python':'#3572A5','Rust':'#dea584','C#':'#178600','C++':'#f34b7d','C':'#555555','Java':'#b07219','PHP':'#4F5D95','Shell':'#89e051','PowerShell':'#012456','Go':'#00ADD8','Ruby':'#701516','Vue':'#41b883','Dart':'#00B4AB','Kotlin':'#A97BFF','Swift':'#F05138','Lua':'#000080','Jupyter Notebook':'#DA5B0B','Dockerfile':'#384d54','Batchfile':'#C1F12E','PLpgSQL':'#336791'};
         var STAR = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.751.751 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>';
-        var FORK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5.372v.878c0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75v-.878a2.25 2.25 0 1 1 1.5 0v.878a2.25 2.25 0 0 1-2.25 2.25h-1.5v2.128a2.251 2.251 0 1 1-1.5 0V8.5h-1.5A2.25 2.25 0 0 1 3.5 6.25v-.878a2.25 2.25 0 1 1 1.5 0ZM5 3.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Zm6.75.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm-3 8.75a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Z"/></svg>';
-        function fail(){
-          if(loading) loading.style.display = 'none';
-          if(count) count.style.display = 'none';
-          grid.style.display = 'none';
+        var FORK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 5.372v.878c0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75v-.878a2.25 2.25 0 1 1 1.5 0v.878a2.25 2.25 0 0 1-2.25 2.25h-1.5v2.128a2.251 2.251 0 1 1-1.5 0V8.5h-1.5A2.25 2.25 0 0 1 3.5 6.25v-.878a2.25 2.25 0 1 1 1.5 0ZM5 3.25a.75.75 0 1 0-1.5 0 .75.75 0 0 0 1.5 0Zm6.75.75a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Zm-3 8.75a.75.75 0 1 0-1.5 0 .75.75 0 0 0 0 1.5 0Z"/></svg>';
+        var PAGE = 25;
+        var expanded = false;
+        var pubs = REPOS.filter(function(r){ return !r.p; }).length;
+        if(count) count.textContent = REPOS.length + ' repositórios · ' + pubs + ' públicos · ' + (REPOS.length - pubs) + ' privados';
+        function card(repo){
+          var el = document.createElement('a');
+          el.className = 'gh-card';
+          el.href = 'https://github.com/wemersonmirandasousa/' + repo.n;
+          el.target = '_blank';
+          el.rel = 'noopener';
+          var row = document.createElement('div');
+          row.className = 'gh-name-row';
+          var name = document.createElement('div');
+          name.className = 'gh-name';
+          name.textContent = repo.n;
+          row.appendChild(name);
+          if(repo.p){
+            var badge = document.createElement('span');
+            badge.className = 'gh-badge';
+            badge.textContent = 'PRIVADO';
+            row.appendChild(badge);
+          }
+          el.appendChild(row);
+          var desc = document.createElement('p');
+          desc.className = 'gh-desc';
+          desc.textContent = repo.d ? repo.d : 'Sem descrição';
+          el.appendChild(desc);
+          var meta = document.createElement('div');
+          meta.className = 'gh-meta';
+          if(repo.l){
+            var lang = document.createElement('span');
+            lang.className = 'gh-lang';
+            var dot = document.createElement('span');
+            dot.className = 'gh-dot';
+            dot.style.background = LANG_COLORS[repo.l] || '#8b8b8b';
+            lang.appendChild(dot);
+            lang.appendChild(document.createTextNode(repo.l));
+            meta.appendChild(lang);
+          }
+          if(repo.s > 0){
+            var st = document.createElement('span');
+            st.className = 'gh-stat';
+            st.innerHTML = STAR;
+            st.appendChild(document.createTextNode(' ' + repo.s));
+            meta.appendChild(st);
+          }
+          if(repo.f > 0){
+            var fk = document.createElement('span');
+            fk.className = 'gh-stat';
+            fk.innerHTML = FORK;
+            fk.appendChild(document.createTextNode(' ' + repo.f));
+            meta.appendChild(fk);
+          }
+          el.appendChild(meta);
+          return el;
         }
-        fetch('https://api.github.com/users/wemersonmirandasousa/repos?per_page=100&sort=updated')
-          .then(function(r){ if(!r.ok) throw new Error('gh'); return r.json(); })
-          .then(function(repos){
-            if(!repos || !repos.length){ fail(); return; }
-            repos.sort(function(a,b){ return new Date(b.updated_at) - new Date(a.updated_at); });
-            if(loading) loading.style.display = 'none';
-            if(count) count.textContent = repos.length + (repos.length === 1 ? ' repositório público' : ' repositórios públicos');
-            repos.forEach(function(repo){
-              var card = document.createElement('a');
-              card.className = 'gh-card';
-              card.href = repo.html_url;
-              card.target = '_blank';
-              card.rel = 'noopener';
-              var name = document.createElement('div');
-              name.className = 'gh-name';
-              name.textContent = repo.name;
-              card.appendChild(name);
-              var desc = document.createElement('p');
-              desc.className = 'gh-desc';
-              desc.textContent = repo.description ? repo.description : 'Sem descrição';
-              card.appendChild(desc);
-              var meta = document.createElement('div');
-              meta.className = 'gh-meta';
-              if(repo.language){
-                var lang = document.createElement('span');
-                lang.className = 'gh-lang';
-                var dot = document.createElement('span');
-                dot.className = 'gh-dot';
-                dot.style.background = LANG_COLORS[repo.language] || '#8b8b8b';
-                lang.appendChild(dot);
-                lang.appendChild(document.createTextNode(repo.language));
-                meta.appendChild(lang);
-              }
-              if(repo.stargazers_count > 0){
-                var st = document.createElement('span');
-                st.className = 'gh-stat';
-                st.innerHTML = STAR;
-                st.appendChild(document.createTextNode(' ' + repo.stargazers_count));
-                meta.appendChild(st);
-              }
-              if(repo.forks_count > 0){
-                var fk = document.createElement('span');
-                fk.className = 'gh-stat';
-                fk.innerHTML = FORK;
-                fk.appendChild(document.createTextNode(' ' + repo.forks_count));
-                meta.appendChild(fk);
-              }
-              card.appendChild(meta);
-              grid.appendChild(card);
-            });
-          })
-          .catch(fail);
+        function currentList(){
+          var q = filter ? filter.value.trim().toLowerCase() : '';
+          if(!q) return REPOS;
+          return REPOS.filter(function(r){
+            return r.n.toLowerCase().indexOf(q) >= 0 || (r.d || '').toLowerCase().indexOf(q) >= 0;
+          });
+        }
+        function render(){
+          var list = currentList();
+          var searching = filter && filter.value.trim().length > 0;
+          var show = (expanded || searching) ? list : list.slice(0, PAGE);
+          grid.innerHTML = '';
+          show.forEach(function(r){ grid.appendChild(card(r)); });
+          if(emptyMsg) emptyMsg.style.display = list.length ? 'none' : 'block';
+          if(moreBtn){
+            if(searching || list.length <= PAGE){ moreBtn.style.display = 'none'; }
+            else {
+              moreBtn.style.display = '';
+              moreBtn.textContent = expanded ? 'Mostrar menos' : 'Mostrar todos os ' + list.length + ' repositórios';
+            }
+          }
+        }
+        if(moreBtn) moreBtn.addEventListener('click', function(){ expanded = !expanded; render(); });
+        if(filter) filter.addEventListener('input', render);
+        render();
       })();
       </script>
 
