@@ -3485,11 +3485,57 @@ tick();
       liga: function () { nota(587.33, 0, 0.1, 0.4); nota(880, 0.09, 0.1, 0.6); },
       tecla: function () { bip(1300, 1100, 0.02, 0.02, 0, "triangle"); }
     };
+    /* ---- Trilhas gravadas (pasta sons/): baixam depois da pagina pronta ----
+       Cada gesto do site aponta para um arquivo; sem o arquivo, toca o som sintetizado. */
+    var ARQ = {
+      abertura: { u: "sons/abertura.mp3", v: 0.62, trilha: true },
+      virada: { u: "sons/virada.mp3", v: 0.62, trilha: true },
+      sorteio: { u: "sons/la-vamos-nos.mp3", v: 0.85, abaixa: true },
+      alright: { u: "sons/alright.mp3", v: 0.7, abaixa: true },
+      menu: { u: "sons/menu.mp3", v: 0.6 }
+    };
+    var GESTO = { nav: "menu", curtir: "alright", holofote: "virada", sorteio: "sorteio" };
+    var trilha = null, pediuAbertura = false;
+    function baixa() {
+      if (!window.fetch) return;
+      Object.keys(ARQ).forEach(function (k) {
+        var a = ARQ[k]; if (a.dados || a.som || a.indo) return; a.indo = true;
+        fetch(a.u).then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (d) { a.dados = d; a.indo = false; decodifica(k); }).catch(function () { a.indo = false; });
+      });
+    }
+    function decodifica(k) {
+      var a = ARQ[k]; if (!AC || !a.dados) return;
+      var d = a.dados; a.dados = null;
+      try { AC.decodeAudioData(d, function (b) { a.som = b; if (k === "abertura" && pediuAbertura) abertura(); }, function () {}); } catch (e) {}
+    }
+    function paraTrilha(s) {
+      if (!trilha) return; var t = trilha; trilha = null;
+      t.g.gain.cancelScheduledValues(AC.currentTime); t.g.gain.setTargetAtTime(0, AC.currentTime, s || 0.12);
+      try { t.s.stop(AC.currentTime + (s || 0.12) * 6); } catch (e) {}
+    }
+    function toca(k) {
+      var a = ARQ[k]; if (!a || !a.som) return false;
+      if (a.trilha) paraTrilha();
+      if (a.atual) { try { a.atual.stop(); } catch (e) {} } /* clique repetido recomeca, nao empilha */
+      var s = AC.createBufferSource(), g = AC.createGain(), agora = AC.currentTime;
+      s.buffer = a.som; g.gain.value = a.v; s.connect(g); g.connect(saida); s.start();
+      a.atual = s; s.onended = function () { if (a.atual === s) a.atual = null; if (trilha && trilha.s === s) trilha = null; };
+      if (a.trilha) trilha = { s: s, g: g, v: a.v };
+      else if (a.abaixa && trilha) { /* a fala passa por cima da musica */
+        trilha.g.gain.setTargetAtTime(trilha.v * 0.3, agora, 0.06); trilha.g.gain.setTargetAtTime(trilha.v, agora + a.som.duration, 0.3);
+      }
+      return true;
+    }
+    /* musica de abertura: uma vez por visita, no primeiro toque */
+    function abertura() {
+      if (!ligado) { pediuAbertura = false; return; }
+      pediuAbertura = !toca("abertura");
+    }
     function tocar(nome, arg) {
       if (!ligado || !liberado || !S[nome]) return;
       if (!liga()) return;
       if (AC.state !== "running") { try { AC.resume(); } catch (e) {} }
-      try { S[nome](arg); } catch (e) {}
+      try { if (GESTO[nome] && toca(GESTO[nome]) && nome !== "sorteio") return; S[nome](arg); } catch (e) {}
     }
     function marInicia() {
       if (mar || !AC) return;
@@ -3508,14 +3554,17 @@ tick();
       mar.gain.setTargetAtTime(v, AC.currentTime, 1.1);
     }
     function liberar() {
-      if (liberado) return;
+      if (liberado) { if (AC && ligado && AC.state !== "running") { try { AC.resume(); } catch (e) {} } return; }
       liberado = true;
       if (!liga()) return;
       if (AC.state !== "running") { try { AC.resume(); } catch (e) {} }
       marInicia();
+      Object.keys(ARQ).forEach(decodifica); baixa(); abertura();
     }
+    if (document.readyState === "complete") setTimeout(baixa, 800); else window.addEventListener("load", function () { setTimeout(baixa, 800); });
     function definir(v) {
       ligado = !!v;
+      if (!ligado) { pediuAbertura = false; if (AC) paraTrilha(0.05); }
       try { localStorage.setItem("wm_som", ligado ? "1" : "0"); } catch (e) {}
       if (AC) saida.gain.setTargetAtTime(ligado ? VOL : 0, AC.currentTime, 0.05);
       if (ligado) tocar("liga");
@@ -3525,7 +3574,7 @@ tick();
       saida.gain.setTargetAtTime(document.hidden || !ligado ? 0 : VOL, AC.currentTime, 0.2);
       if (!document.hidden && AC.state !== "running") { try { AC.resume(); } catch (e) {} }
     });
-    return { tocar: tocar, liberar: liberar, definir: definir, ligado: function () { return ligado; }, mar: marNivel, contexto: function () { return AC; } };
+    return { tocar: tocar, liberar: liberar, definir: definir, ligado: function () { return ligado; }, mar: marNivel, contexto: function () { return AC; }, trilhas: function () { return Object.keys(ARQ).filter(function (k) { return ARQ[k].som; }); }, tocando: function () { return Object.keys(ARQ).filter(function (k) { return ARQ[k].atual; }); } };
   })();
   window.WM_SOM = SOM;
 
