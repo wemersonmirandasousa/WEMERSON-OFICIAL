@@ -2661,7 +2661,7 @@ section[id]{ scroll-margin-top:78px; }
           + '<div class="r-actions">'
           +   '<button type="button" class="btn btn-ink btn-sm" data-visit="' + p.slug + '">Saber mais ↗</button>'
           +   '<button type="button" class="circ' + (liked ? ' liked' : '') + '" data-like="' + p.slug + '" aria-pressed="' + liked + '" aria-label="' + (liked ? 'Descurtir ' : 'Curtir ') + p.name + '" title="Curtir (+3 pontos)">' + (liked ? ico("heart") : ico("heartO")) + '</button>'
-          +   '<button type="button" class="circ' + (p.boosted ? ' boosted' : '') + '" data-boost="' + p.slug + '" aria-label="Impulsionar ' + p.name + '" title="Dar holofote">' + ico("bolt") + '</button>'
+          +   '<button type="button" class="circ' + (p.boosted ? ' boosted' : '') + '" data-boost="' + p.slug + '" aria-pressed="' + !!p.boosted + '" aria-label="' + (p.boosted ? 'Remover impulso de ' : 'Impulsionar ') + p.name + '" title="' + (p.boosted ? 'Remover dos impulsionados' : 'Dar holofote') + '">' + ico("bolt") + '</button>'
           + '</div>'
           + '</article>';
       }
@@ -2781,7 +2781,16 @@ section[id]{ scroll-margin-top:78px; }
       }
       function doBoost(slug, el) {
         var p = bySlug(slug); if (!p) return;
-        if (p.boosted) { toast(p.name + " já está impulsionado"); return; }
+        if (p.boosted) { /* reclicar tira o destaque */
+          var atual = spotList()[spotIdx];
+          p.boosted = false;
+          var resta = spotList(), pos = atual ? resta.indexOf(atual) : -1;
+          if (pos >= 0) spotIdx = pos; else { spotIdx = resta.length ? spotIdx % resta.length : 0; spotLeft = null; }
+          toast(p.name + " saiu dos impulsionados");
+          renderAll(); renderSpot();
+          if (state.dialogSlug === slug) fillDialog(p, true);
+          return;
+        }
         p.boosted = true;
         bubble(el, "Holofote", true);
         toast(p.name + " impulsionado — destaque ativado nesta sessão");
@@ -2835,7 +2844,7 @@ section[id]{ scroll-margin-top:78px; }
           + '<div class="dlg-actions">'
           + '<button type="button" class="btn btn-blue" data-visit="' + p.slug + '">Saber mais no WhatsApp</button>'
           + '<button type="button" class="btn btn-ghost' + (liked ? ' btn-liked' : '') + '" data-like="' + p.slug + '" aria-pressed="' + liked + '">' + (liked ? 'Curtido' : 'Curtir') + '</button>'
-          + '<button type="button" class="btn btn-ghost" data-boost="' + p.slug + '">Impulsionar</button>'
+          + '<button type="button" class="btn btn-ghost" data-boost="' + p.slug + '" aria-pressed="' + !!p.boosted + '">' + (p.boosted ? 'Remover impulso' : 'Impulsionar') + '</button>'
           + '</div>'
           + '<div class="share-row"><span class="slabel">Compartilhar</span>'
           + '<a class="share-btn" href="' + sh.wa + '" target="_blank" rel="noopener">WhatsApp</a>'
@@ -3488,14 +3497,13 @@ tick();
     /* ---- Trilhas gravadas (pasta sons/): baixam depois da pagina pronta ----
        Cada gesto do site aponta para um arquivo; sem o arquivo, toca o som sintetizado. */
     var ARQ = {
-      abertura: { u: "sons/abertura.mp3", v: 0.62, trilha: true },
       virada: { u: "sons/virada.mp3", v: 0.62, trilha: true },
       sorteio: { u: "sons/la-vamos-nos.mp3", v: 0.85, abaixa: true },
       alright: { u: "sons/alright.mp3", v: 0.7, abaixa: true },
       menu: { u: "sons/menu.mp3", v: 0.6 }
     };
     var GESTO = { nav: "menu", curtir: "alright", holofote: "virada", sorteio: "sorteio" };
-    var trilha = null, pediuAbertura = false;
+    var trilha = null;
     function baixa() {
       if (!window.fetch) return;
       Object.keys(ARQ).forEach(function (k) {
@@ -3506,7 +3514,7 @@ tick();
     function decodifica(k) {
       var a = ARQ[k]; if (!AC || !a.dados) return;
       var d = a.dados; a.dados = null;
-      try { AC.decodeAudioData(d, function (b) { a.som = b; if (k === "abertura" && pediuAbertura) abertura(); }, function () {}); } catch (e) {}
+      try { AC.decodeAudioData(d, function (b) { a.som = b; }, function () {}); } catch (e) {}
     }
     function paraTrilha(s) {
       if (!trilha) return; var t = trilha; trilha = null;
@@ -3525,11 +3533,6 @@ tick();
         trilha.g.gain.setTargetAtTime(trilha.v * 0.3, agora, 0.06); trilha.g.gain.setTargetAtTime(trilha.v, agora + a.som.duration, 0.3);
       }
       return true;
-    }
-    /* musica de abertura: uma vez por visita, no primeiro toque */
-    function abertura() {
-      if (!ligado) { pediuAbertura = false; return; }
-      pediuAbertura = !toca("abertura");
     }
     function tocar(nome, arg) {
       if (!ligado || !liberado || !S[nome]) return;
@@ -3559,12 +3562,12 @@ tick();
       if (!liga()) return;
       if (AC.state !== "running") { try { AC.resume(); } catch (e) {} }
       marInicia();
-      Object.keys(ARQ).forEach(decodifica); baixa(); abertura();
+      Object.keys(ARQ).forEach(decodifica); baixa();
     }
     if (document.readyState === "complete") setTimeout(baixa, 800); else window.addEventListener("load", function () { setTimeout(baixa, 800); });
     function definir(v) {
       ligado = !!v;
-      if (!ligado) { pediuAbertura = false; if (AC) paraTrilha(0.05); }
+      if (!ligado && AC) paraTrilha(0.05);
       try { localStorage.setItem("wm_som", ligado ? "1" : "0"); } catch (e) {}
       if (AC) saida.gain.setTargetAtTime(ligado ? VOL : 0, AC.currentTime, 0.05);
       if (ligado) tocar("liga");
@@ -3574,7 +3577,7 @@ tick();
       saida.gain.setTargetAtTime(document.hidden || !ligado ? 0 : VOL, AC.currentTime, 0.2);
       if (!document.hidden && AC.state !== "running") { try { AC.resume(); } catch (e) {} }
     });
-    return { tocar: tocar, liberar: liberar, definir: definir, ligado: function () { return ligado; }, mar: marNivel, contexto: function () { return AC; }, trilhas: function () { return Object.keys(ARQ).filter(function (k) { return ARQ[k].som; }); }, tocando: function () { return Object.keys(ARQ).filter(function (k) { return ARQ[k].atual; }); } };
+    return { tocar: tocar, liberar: liberar, definir: definir, ligado: function () { return ligado; }, mar: marNivel, para: function (k) { if (AC && ARQ[k].atual) paraTrilha(0.08); }, contexto: function () { return AC; }, trilhas: function () { return Object.keys(ARQ).filter(function (k) { return ARQ[k].som; }); }, tocando: function () { return Object.keys(ARQ).filter(function (k) { return ARQ[k].atual; }); } };
   })();
   window.WM_SOM = SOM;
 
@@ -3643,7 +3646,8 @@ tick();
       }
       if ((el = t.closest("[data-boost]"))) {
         var p = window.bySlug ? window.bySlug(el.getAttribute("data-boost")) : null;
-        SOM.tocar(p && p.boosted ? "pedra" : "holofote"); return;
+        if (p && p.boosted) { SOM.para("virada"); SOM.tocar("pedra"); } else SOM.tocar("holofote");
+        return;
       }
       if (t.closest("[data-holofote]")) { SOM.tocar("sorteio"); return; }
       if (t.closest("[data-close-project], [data-close-signup], .lbx-close")) return; /* o fechamento toca no evento close */
